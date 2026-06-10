@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/orient_state_schema.json",
+  "title": "OrientState",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_type",
+    "progress",
+    "confidence",
+    "ruled_out",
+    "open_questions",
+    "strategy_hint",
+    "last_observation_digest",
+    "updated_at_step"
+  ],
+  "properties": {
+    "task_type": {
+      "type": "string",
+      "enum": [
+        "etl_debugging",
+        "text_to_sql",
+        "code_repair",
+        "research",
+        "unknown"
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["done", "doing", "blocked"],
+      "properties": {
+        "done": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/progress_item" },
+          "maxItems": 12
+        },
+        "doing": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/progress_item" },
+          "maxItems": 4
+        },
+        "blocked": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/progress_item" },
+          "maxItems": 8
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "next_action", "rationale"],
+      "properties": {
+        "path": { "type": "number", "minimum": 0, "maximum": 1 },
+        "next_action": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rationale": { "type": "string", "maxLength": 280 }
+      }
+    },
+    "ruled_out": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/compact_claim" },
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "open_questions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/compact_claim" },
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "strategy_hint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "reason", "next_test"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "next_test": { "type": "string", "maxLength": 160 }
+      }
+    },
+    "last_observation_digest": { "type": "string", "maxLength": 320 },
+    "updated_at_step": { "type": "integer", "minimum": 0 }
+  },
+  "$defs": {
+    "progress_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "summary", "evidence"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_:-]{1,64}$" },
+        "summary": { "type": "string", "maxLength": 180 },
+        "evidence": { "type": "string", "maxLength": 220 }
+      }
+    },
+    "compact_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim", "evidence"],
+      "properties": {
+        "claim": { "type": "string", "maxLength": 180 },
+        "evidence": { "type": "string", "maxLength": 220 }
+      }
+    }
+  }
+}
+
